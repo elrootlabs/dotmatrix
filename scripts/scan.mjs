@@ -33,7 +33,8 @@ const BRAND_OK = [
 // rebase-merges a pull request), always with the account's own no-reply address.
 const OWNER = new RegExp(j('^(author|committer) (?:', BRAND, 'labs|E', BRAND.slice(1), ' Labs - Team) <\\d+\\+', BRAND, 'labs@users\\.noreply\\.github\\.com>$'), 'gm')
 // Addresses that may appear in commit metadata: GitHub's private no-reply addresses.
-const EMAIL_OK = [/@users\.noreply\.github\.com$/i, /^noreply@github\.com$/i, new RegExp(j('^nore', 'ply@anthr', 'opic\\.com$'), 'i')]
+// The last one is not an address: it is CLAUDE.md's only line, with the + or - a diff puts in front.
+const EMAIL_OK = [/@users\.noreply\.github\.com$/i, /^noreply@github\.com$/i, new RegExp(j('^nore', 'ply@anthr', 'opic\\.com$'), 'i'), /^[+-]@AGENTS\.md$/]
 
 const RULES = [
   ['private key', new RegExp(j('-----BEGIN [A-Z ]*', 'PRIVATE KEY-----'))],

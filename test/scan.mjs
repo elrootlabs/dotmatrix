@@ -119,6 +119,21 @@ test('it fails on a file outside the layout, and on a large file', () => {
   rmSync(dir, { recursive: true })
 })
 
+test("--history does not take CLAUDE.md's pointer line for an address, but still finds a real one", () => {
+  const dir = tree({ 'CLAUDE.md': '@AGENTS.md\n' })
+  const git = (...a) =>
+    execFileSync('git', ['-C', dir, '-c', j('user.name=e', 'lrootlabs'), '-c', j('user.email=1+e', 'lrootlabs@users.noreply.github.com'), ...a])
+  git('init', '-q')
+  git('add', '.')
+  git('commit', '-qm', 'one')
+  const clean = run(dir, '--history')
+  assert.equal(clean.status, 0, clean.stderr)
+  writeFileSync(join(dir, 'CLAUDE.md'), j('someone', '@AGENTS.md\n'))
+  git('commit', '-qam', 'two')
+  assert.match(run(dir, '--history').stderr, /email address/)
+  rmSync(dir, { recursive: true })
+})
+
 test('--history finds a secret that was committed and later removed', () => {
   const dir = tree({ 'README.md': `hello\n${PLANTED['GitHub token']}\n` })
   // committed as the account that owns the repository, through its no-reply address
