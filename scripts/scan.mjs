@@ -33,7 +33,8 @@ const BRAND_OK = [
 // rebase-merges a pull request), always with the account's own no-reply address.
 const OWNER = new RegExp(j('^(author|committer) (?:', BRAND, 'labs|E', BRAND.slice(1), ' Labs - Team) <\\d+\\+', BRAND, 'labs@users\\.noreply\\.github\\.com>$'), 'gm')
 // Addresses that may appear in commit metadata: GitHub's private no-reply addresses.
-const EMAIL_OK = [/@users\.noreply\.github\.com$/i, /^noreply@github\.com$/i, new RegExp(j('^nore', 'ply@anthr', 'opic\\.com$'), 'i')]
+// The last one is not an address: it is CLAUDE.md's only line, with the + or - a diff puts in front.
+const EMAIL_OK = [/@users\.noreply\.github\.com$/i, /^noreply@github\.com$/i, new RegExp(j('^nore', 'ply@anthr', 'opic\\.com$'), 'i'), /^[+-]@AGENTS\.md$/]
 
 const RULES = [
   ['private key', new RegExp(j('-----BEGIN [A-Z ]*', 'PRIVATE KEY-----'))],
@@ -55,7 +56,8 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}
 
 // Every file this repository may hold.
 const LAYOUT = [
-  /^(README|SECURITY|CONTRIBUTING)\.md$/,
+  /^(README|SECURITY|CONTRIBUTING|AGENTS|CLAUDE)\.md$/,
+  /^\.claude\/settings\.json$/,
   /^LICENSE$/,
   /^package\.json$/,
   /^catalog\.json$/,
@@ -66,6 +68,7 @@ const LAYOUT = [
   /^src\/(index|runtime|helpers)\.mjs$/,
   /^src\/arts\/[a-z0-9-]+\.mjs$/,
   /^scripts\/(scan|lint)\.mjs$/,
+  /^scripts\/check\.sh$/,
   /^test\/[a-z0-9-]+\.mjs$/,
   /^examples\/index\.html$/,
   /^buddy\/(buddy|face)\.mjs$/,
@@ -194,7 +197,15 @@ if (args.includes('--history')) {
   })
   // GitHub's own subject for a merged pull request names the branch as owner/branch
   const MERGE_SUBJECT = new RegExp(j('^Merge pull request #\\d+ from ', BRAND, 'labs/[\\w.-]+$'), 'gm')
-  problems.push(...scanText(log.replace(OWNER, '$1 (owner)').replace(MERGE_SUBJECT, 'Merge pull request (subject)'), 'history'))
+  // Two lines Dependabot writes in every update commit: a link comparing two public commits, and its sign-off
+  // with GitHub's public support address. Only these exact shapes, as a whole line of a commit message.
+  const DEPENDABOT = [
+    /^- \[Commits\]\(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/compare\/[\w.-]+\.\.\.[\w.-]+\)$/gm,
+    new RegExp(j('^Signed-off-by: dependabot\\[bot\\] <sup', 'port@github\\.com>$'), 'gm'),
+  ]
+  let text = log.replace(OWNER, '$1 (owner)').replace(MERGE_SUBJECT, 'Merge pull request (subject)')
+  for (const line of DEPENDABOT) text = text.replace(line, '(Dependabot)')
+  problems.push(...scanText(text, 'history'))
 }
 
 if (problems.length) {
