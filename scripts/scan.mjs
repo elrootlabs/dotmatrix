@@ -55,7 +55,8 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}
 
 // Every file this repository may hold.
 const LAYOUT = [
-  /^(README|SECURITY|CONTRIBUTING)\.md$/,
+  /^(README|SECURITY|CONTRIBUTING|AGENTS|CLAUDE)\.md$/,
+  /^\.claude\/settings\.json$/,
   /^LICENSE$/,
   /^package\.json$/,
   /^catalog\.json$/,
@@ -66,6 +67,7 @@ const LAYOUT = [
   /^src\/(index|runtime|helpers)\.mjs$/,
   /^src\/arts\/[a-z0-9-]+\.mjs$/,
   /^scripts\/(scan|lint)\.mjs$/,
+  /^scripts\/check\.sh$/,
   /^test\/[a-z0-9-]+\.mjs$/,
   /^examples\/index\.html$/,
   /^buddy\/(buddy|face)\.mjs$/,
