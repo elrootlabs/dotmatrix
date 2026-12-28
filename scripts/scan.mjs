@@ -195,8 +195,8 @@ if (args.includes('--history')) {
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
   })
-  // GitHub's own subject for a merged pull request names the branch as owner/branch
-  const MERGE_SUBJECT = new RegExp(j('^Merge pull request #\\d+ from ', BRAND, 'labs/[\\w.-]+$'), 'gm')
+  // GitHub's own subject for a merged pull request names the branch as owner/branch; a branch name can hold slashes
+  const MERGE_SUBJECT = new RegExp(j('^Merge pull request #\\d+ from ', BRAND, 'labs/[\\w./-]+$'), 'gm')
   // Two lines Dependabot writes in every update commit: a link comparing two public commits, and its sign-off
   // with GitHub's public support address. Only these exact shapes, as a whole line of a commit message.
   const DEPENDABOT = [

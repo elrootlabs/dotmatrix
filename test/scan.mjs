@@ -238,6 +238,7 @@ test("history: GitHub's merge subject 'Merge pull request #N from owner/branch' 
   git('init', '-q')
   git('add', '-A')
   git('-c', j('user.name=e', 'lrootlabs'), '-c', `user.email=${email}`, 'commit', '-q', '-m', j('Merge pull request #2 from e', 'lrootlabs/desk-buddy'))
+  git('-c', j('user.name=e', 'lrootlabs'), '-c', `user.email=${email}`, 'commit', '-q', '--allow-empty', '-m', j('Merge pull request #5 from e', 'lrootlabs/fix/scan'))
   const ok = run(dir, '--history').status
   git('-c', j('user.name=e', 'lrootlabs'), '-c', `user.email=${email}`, 'commit', '-q', '--allow-empty', '-m', j('see e', 'lrootlabs internal notes'))
   const bad = run(dir, '--history').status
