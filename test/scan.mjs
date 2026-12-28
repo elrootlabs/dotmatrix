@@ -134,6 +134,24 @@ test("--history does not take CLAUDE.md's pointer line for an address, but still
   rmSync(dir, { recursive: true })
 })
 
+test("--history accepts the two lines Dependabot writes, but not the same address or id elsewhere", () => {
+  const dir = tree({ 'README.md': 'hello\n' })
+  const git = (...a) =>
+    execFileSync('git', ['-C', dir, '-c', j('user.name=e', 'lrootlabs'), '-c', j('user.email=1+e', 'lrootlabs@users.noreply.github.com'), ...a])
+  const id = 'a1b2c3d4e5'.repeat(4)
+  const address = j('support@', 'github.com')
+  git('init', '-q')
+  git('add', '.')
+  git('commit', '-qm', `Bump x\n\n- [Commits](https://github.com/actions/setup-node/compare/${id}...${id})\n\nSigned-off-by: dependabot[bot] <${address}>`)
+  const clean = run(dir, '--history')
+  assert.equal(clean.status, 0, clean.stderr)
+  git('commit', '-q', '--allow-empty', '-m', `Ask ${address} about ${id}`)
+  const r = run(dir, '--history')
+  assert.match(r.stderr, /email address/)
+  assert.match(r.stderr, /long hex id/)
+  rmSync(dir, { recursive: true })
+})
+
 test('--history finds a secret that was committed and later removed', () => {
   const dir = tree({ 'README.md': `hello\n${PLANTED['GitHub token']}\n` })
   // committed as the account that owns the repository, through its no-reply address
